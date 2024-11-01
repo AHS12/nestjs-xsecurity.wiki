@@ -1,5 +1,3 @@
-# Troubleshooting
-
 ## Common Issues and Solutions
 
 ### Token Related Problems
