@@ -35,6 +35,7 @@ XSecurityModule.register({
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
+| `enabled` | boolean| true | Enable/Disable rate limiting |
 | `maxAttempts` | number | 5 | Maximum number of failed attempts before rate limiting |
 | `decayMinutes` | number | 1 | Time in minutes before rate limit reset |
 | `cleanupInterval` | number | 5 | Cleanup interval in minutes for rate limit store |
