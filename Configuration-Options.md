@@ -40,7 +40,6 @@ interface XSecurityConfig {
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `headerName` | string | 'X-SECURITY-TOKEN' | Name of the header to look for the security token |
-| `secretLength` | number | 32 | Length of the generated secret key |
 | `expirySeconds` | number | 10 | Token expiry time in seconds |
 
 ### Environment Variable Options (`EnvironmentConfig`)
