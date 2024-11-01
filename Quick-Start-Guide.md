@@ -55,6 +55,7 @@ import { XSecurityModule } from 'nestjs-xsecurity';
 })
 export class AppModule {}
 ```
+- See [[Configuration Options]] for detailed settings
 
 ## Token Generation
 
