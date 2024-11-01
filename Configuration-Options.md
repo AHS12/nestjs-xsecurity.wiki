@@ -1,22 +1,5 @@
 The `nestjs-xsecurity` module provides extensive configuration options through the `XSecurityConfig` interface. This document details all available configuration options and their usage.
 
-## Basic Configuration Structure
-
-```typescript
-interface XSecurityConfig {
-  enabled?: boolean;
-  rateLimit?: RateLimitConfig;
-  token?: TokenConfig;
-  environment?: EnvironmentConfig;
-  secret?: string;
-  exclude?: Array<string | RegExp>;
-  errorMessages?: {
-    rateLimitExceeded?: string;
-    invalidToken?: string;
-  };
-}
-```
-
 ## Configuration Sections
 
 ### Global Options
