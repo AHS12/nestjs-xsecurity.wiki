@@ -23,6 +23,7 @@ import { XSecurityModule } from 'nestjs-xsecurity';
         enabled: config.get('XSECURITY_ENABLED', true),
         secret: config.get('XSECURITY_SECRET'),
         rateLimit: {
+          enabled: config.get('XSECURITY_RATE_LIMIT_ENABLED', true),
           maxAttempts: config.get('XSECURITY_MAX_ATTEMPTS', 5),
           decayMinutes: config.get('XSECURITY_DECAY_MINUTES', 1),
         },
@@ -48,6 +49,7 @@ import { XSecurityModule } from 'nestjs-xsecurity';
       enabled: true,
       secret: process.env.XSECURITY_SECRET,
       rateLimit: {
+        enabled: true
         maxAttempts: 5,
         decayMinutes: 1,
       },
@@ -78,6 +80,7 @@ export class XSecurityConfig {
         headerName: 'X-SECURITY-TOKEN',
       },
       rateLimit: {
+        enabled: config.get('XSECURITY_RATE_LIMIT_ENABLED', true),
         maxAttempts: 3,
         decayMinutes: 1,
       },
