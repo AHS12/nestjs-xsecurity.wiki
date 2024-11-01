@@ -1,5 +1,3 @@
-# Security Best Practices
-
 ## Core Security Principles
 
 ### Token Management
