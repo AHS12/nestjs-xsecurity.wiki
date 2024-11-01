@@ -33,7 +33,7 @@
    ```typescript
    XSecurityModule.register({
      rateLimit: {
-       enabled: true          // exclusively only enable/disable rate limit
+       enabled: true,         // exclusively only enable/disable rate limit
        maxAttempts: 3,        // Stricter limits in production
        decayMinutes: 5,       // Longer lockout period
        cleanupInterval: 1,    // Frequent cleanup
@@ -78,6 +78,7 @@ XSECURITY_DECAY_MINUTES=5
    // Stricter rate limiting for authentication endpoints
    XSecurityModule.register({
      rateLimit: {
+       enabled: true,
        maxAttempts: 3,
        decayMinutes: 10,
      },
