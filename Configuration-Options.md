@@ -1,5 +1,39 @@
 The `nestjs-xsecurity` module provides extensive configuration options through the `XSecurityConfig` interface. This document details all available configuration options and their usage.
 
+## Configuration Interface
+```typescript
+interface XSecurityConfig {
+  // Enable/disable middleware
+  enabled?: boolean;
+
+  // Your secret key for token validation
+  secret?: string;
+
+  // Rate limiting settings
+  rateLimit?: {
+    enabled?: boolean;      // Default: true
+    maxAttempts?: number;    // Default: 5
+    decayMinutes?: number;   // Default: 1
+    cleanupInterval?: number; // Default: 5
+  };
+
+  // Token configuration
+  token?: {
+    headerName?: string;     // Default: 'X-SECURITY-TOKEN'
+    expirySeconds?: number;  // Default: 10 (10 seconds)
+  };
+
+  // Paths to exclude from security checks
+  exclude?: Array<string | RegExp>;
+
+  // Custom error messages
+  errorMessages?: {
+    rateLimitExceeded?: string;
+    invalidToken?: string;
+  };
+}
+```
+
 ## Configuration Sections
 
 ### Global Options
