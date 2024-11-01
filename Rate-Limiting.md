@@ -24,6 +24,7 @@ graph TD
 ```typescript
 XSecurityModule.register({
   rateLimit: {
+    enabled: true,        // default true
     maxAttempts: 5,       // Maximum failed attempts
     decayMinutes: 1,      // Time before rate limit reset
     cleanupInterval: 5,   // Store cleanup interval
