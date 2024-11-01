@@ -17,7 +17,5 @@
 * [[Advanced Settings]]
 
 ### Guides
-* [[Integration Guide]]
-* [[Token Generation Guide]]
 * [[Security Best Practices]]
 * [[Troubleshooting]]
