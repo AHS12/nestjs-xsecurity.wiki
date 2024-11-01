@@ -99,7 +99,6 @@ import { XSecurityModule } from 'nestjs-xsecurity';
       },
       token: {
         headerName: 'Custom-Security-Token',
-        secretLength: 64,
         expirySeconds: 10  // 10 seconds
       },
       environment: {
