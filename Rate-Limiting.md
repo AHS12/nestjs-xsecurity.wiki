@@ -1,5 +1,3 @@
-# Rate Limiting
-
 ## Overview
 
 The nestjs-xsecurity module implements a token-based rate limiting system that protects your API from abuse by limiting the number of failed authentication attempts from a single IP address.
