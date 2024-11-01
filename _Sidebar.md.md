@@ -8,7 +8,6 @@
 ### Configuration
 * [[Configuration Options]]
 * [[Environment Variables]]
-* [[Advanced Settings]]
 
 ### Core Features
 * [[Token Management]]
