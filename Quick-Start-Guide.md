@@ -1,5 +1,3 @@
-# Quick Start Guide
-
 After [[Installation]] nestjs-xsecurity, follow these steps to implement security in your NestJS application.
 
 ## Module Configuration
