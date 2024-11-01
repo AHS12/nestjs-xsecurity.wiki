@@ -12,7 +12,6 @@
 ### Core Features
 * [[Token Management]]
 * [[Rate Limiting]]
-* [[Error Handling]]
 
 ### Guides
 * [[Security Best Practices]]
