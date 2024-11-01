@@ -1,5 +1,3 @@
-# Installation
-
 ## Prerequisites
 
 Before installing nestjs-xsecurity, ensure you have:
