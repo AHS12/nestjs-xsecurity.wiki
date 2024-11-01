@@ -28,7 +28,7 @@ nestjs-xsecurity is a robust security middleware for NestJS applications that pr
 
 ## Support
 
-If you encounter any issues or have questions, please check our [[Troubleshooting]] guide or create an issue in our [GitHub repository](https://github.com/yourusername/nestjs-xsecurity/issues).
+If you encounter any issues or have questions, please check our [[Troubleshooting]] guide or create an issue in our [GitHub repository](https://github.com/ahs12/nestjs-xsecurity/issues).
 
 ---
 
