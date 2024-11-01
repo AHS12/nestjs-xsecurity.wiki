@@ -1,10 +1,12 @@
-After [[Installation]] nestjs-xsecurity, follow these steps to implement security in your NestJS application.
+After installing nestjs-xsecurity, follow these steps to implement security in your NestJS application.
 
 ## Module Configuration
 
-You can choose between two configuration approaches:
+You can configure the XSecurity module using one of two approaches:
 
 ### ⭐ Recommended: Async Configuration
+
+The async configuration approach is recommended as it provides better flexibility and integration with NestJS's configuration system:
 
 ```typescript
 import { Module } from '@nestjs/common';
@@ -34,6 +36,8 @@ export class AppModule {}
 
 ### Alternative: Static Configuration
 
+For simpler applications, you can use static configuration:
+
 ```typescript
 import { Module } from '@nestjs/common';
 import { XSecurityModule } from 'nestjs-xsecurity';
@@ -53,17 +57,80 @@ import { XSecurityModule } from 'nestjs-xsecurity';
 })
 export class AppModule {}
 ```
-- See [[Configuration Options]] for detailed settings
+
+### Separating Configuration Logic
+
+For better organization, especially in larger applications, you can separate the configuration logic into a dedicated file:
+
+```typescript
+// xsecurity.config.ts
+import { ConfigService } from '@nestjs/config';
+import { XSecurityConfig } from 'nestjs-xsecurity';
+
+export class XSecurityConfig {
+  constructor(private readonly configService: ConfigService) {}
+
+  configureOptions(): XSecurityConfig {
+    return {
+      enabled: this.configService.get<boolean>('XSECURITY_ENABLED') ?? true,
+      secret: this.configService.get<string>('XSECURITY_SECRET'),
+      token: {
+        headerName: 'X-SECURITY-TOKEN',
+      },
+      rateLimit: {
+        maxAttempts: 3,
+        decayMinutes: 1,
+      },
+      exclude: ['/health'],
+    };
+  }
+}
+
+export default (configService: ConfigService) =>
+  new XSecurityConfig(configService).configureOptions();
+```
+
+Then use it in your app module:
+
+```typescript
+// app.module.ts
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { XSecurityModule } from 'nestjs-xsecurity';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import xsecurityConfig from './xsecurity.config';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+      cache: true,
+    }),
+    XSecurityModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) =>
+        xsecurityConfig(configService),
+    }),
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
+```
+- Review [[Configuration Options]] for detailed settings
 
 ## Token Generation
 
-Choose your preferred language for token generation:
+Here are implementations for generating security tokens in various languages:
 
 ### Node.js / TypeScript
 ```typescript
 import crypto from 'crypto';
 
-function generateXsecurityToken(secretKey: string, expirySeconds = 300): string {
+function generateXSecurityToken(secretKey: string, expirySeconds = 10): string {
   const expiryTimestamp = Math.floor(Date.now() / 1000) + expirySeconds;
   const payload = { expiry: expiryTimestamp };
   const token = Buffer.from(JSON.stringify(payload)).toString('base64');
@@ -76,7 +143,7 @@ function generateXsecurityToken(secretKey: string, expirySeconds = 300): string 
 }
 
 // Usage
-const token = generateXsecurityToken('your-secret-key');
+const token = generateXSecurityToken('your-secret-key');
 ```
 
 ### Python
@@ -87,7 +154,7 @@ import base64
 import hashlib
 import time
 
-def generate_xsecurity_token(secret_key: str, expiry_seconds: int = 300) -> str:
+def generate_xsecurity_token(secret_key: str, expiry_seconds: int = 10) -> str:
     expiry = int(time.time()) + expiry_seconds
     payload = {'expiry': expiry}
 
@@ -111,7 +178,7 @@ def generate_xsecurity_token(secret_key: str, expiry_seconds: int = 300) -> str:
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
-String generateXsecurityToken(String secretKey, {int expirySeconds = 300}) {
+String generateXSecurityToken(String secretKey, {int expirySeconds = 10}) {
   final expiry = DateTime.now().millisecondsSinceEpoch ~/ 1000 + expirySeconds;
   final payload = {'expiry': expiry};
 
@@ -134,7 +201,7 @@ import java.time.Instant;
 import org.json.JSONObject;
 
 public class XSecurityTokenGenerator {
-    public static String generateXsecurityToken(String secretKey, int expirySeconds) {
+    public static String generateXSecurityToken(String secretKey, int expirySeconds) {
         try {
             // Create payload
             long expiryTimestamp = Instant.now().getEpochSecond() + expirySeconds;
@@ -171,17 +238,11 @@ public class XSecurityTokenGenerator {
         }
         return hexString.toString();
     }
-
-    // Usage
-    public static void main(String[] args) {
-        String token = generateXsecurityToken("your-secret-key", 300);
-        System.out.println(token);
-    }
 }
 ```
 
 ## Next Steps
 
-- See [[Configuration Options]] for detailed settings
-- Check [[Security Best Practices]] for security recommendations
-- Browse [[Token Management]] for advanced token handling
+- Review [[Configuration Options]] for detailed settings
+- Follow [[Security Best Practices]] for security recommendations
+- Explore [[Token Management]] for advanced token handling
