@@ -26,6 +26,7 @@ import { XSecurityModule } from 'nestjs-xsecurity';
           enabled: config.get('XSECURITY_RATE_LIMIT_ENABLED', true),
           maxAttempts: config.get('XSECURITY_MAX_ATTEMPTS', 5),
           decayMinutes: config.get('XSECURITY_DECAY_MINUTES', 1),
+          storeLimit: config.get('XSECURITY_RATE_LIMIT_STORE_LIMIT', 10000)
         },
         exclude: ['/health', '/metrics', '/api/docs/*'],
       }),
@@ -52,6 +53,7 @@ import { XSecurityModule } from 'nestjs-xsecurity';
         enabled: true
         maxAttempts: 5,
         decayMinutes: 1,
+        storeLimit: 100
       },
       exclude: ['/health'],
     }),
@@ -83,6 +85,7 @@ export class XSecurityConfig {
         enabled: config.get('XSECURITY_RATE_LIMIT_ENABLED', true),
         maxAttempts: 3,
         decayMinutes: 1,
+        storeLimit: config.get('XSECURITY_RATE_LIMIT_STORE_LIMIT', 10000)
       },
       exclude: ['/health'],
     };
