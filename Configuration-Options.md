@@ -15,6 +15,7 @@ interface XSecurityConfig {
     maxAttempts?: number;    // Default: 5
     decayMinutes?: number;   // Default: 1
     cleanupInterval?: number; // Default: 5
+    storeLimit: number;     // Default: 10000
   };
 
   // Token configuration
@@ -48,9 +49,11 @@ interface XSecurityConfig {
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
+| `enabled` | boolean | `true` | twitch to on/off rate limiting |
 | `maxAttempts` | number | 5 | Maximum number of failed attempts before rate limiting |
 | `decayMinutes` | number | 1 | Time in minutes before rate limit reset |
 | `cleanupInterval` | number | 5 | Cleanup interval in minutes for rate limit store |
+| `storeLimit` | number| 10000 | Maximum number of entries in rate limit store |
 
 ### Token Options (`TokenConfig`)
 
