@@ -28,6 +28,7 @@ XSecurityModule.register({
     maxAttempts: 5,       // Maximum failed attempts
     decayMinutes: 1,      // Time before rate limit reset
     cleanupInterval: 5,   // Store cleanup interval
+    storeLimit: 10000,    // Maximum number of entries in rate limit store
   }
 });
 ```
@@ -40,6 +41,7 @@ XSecurityModule.register({
 | `maxAttempts` | number | 5 | Maximum number of failed attempts before rate limiting |
 | `decayMinutes` | number | 1 | Time in minutes before rate limit reset |
 | `cleanupInterval` | number | 5 | Cleanup interval in minutes for rate limit store |
+| `storeLimit` | number| 10000 | Maximum number of entries in rate limit store |
 
 
 ## Performance Considerations
@@ -56,7 +58,8 @@ XSecurityModule.register({
 
 3. **Scaling**
    - In-memory store limits horizontal scaling
-   - Consider Redis or other external stores for clustering
+   - Built-in limit store is good for small or medium apps
+   - Redis support incoming
 
 
 ## Related Topics
