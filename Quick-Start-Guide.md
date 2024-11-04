@@ -136,9 +136,15 @@ Here are implementations for generating security tokens in various languages:
 ```typescript
 import crypto from 'crypto';
 
-function generateXSecurityToken(secretKey: string, expirySeconds = 10): string {
+function generateXsecurityToken(secretKey: string, expirySeconds = 300): string {
   const expiryTimestamp = Math.floor(Date.now() / 1000) + expirySeconds;
-  const payload = { expiry: expiryTimestamp };
+  const randomBytes = crypto.randomBytes(16).toString('hex'); // Add randomness
+  const payload = {
+    expiry: expiryTimestamp,
+    nonce: randomBytes,
+    iat: Date.now()
+  };
+
   const token = Buffer.from(JSON.stringify(payload)).toString('base64');
   const signature = crypto
     .createHmac('sha256', secretKey)
@@ -154,25 +160,43 @@ const token = generateXSecurityToken('your-secret-key');
 
 ### Python
 ```python
-import hmac
-import json
-import base64
-import hashlib
 import time
+import json
+import hmac
+import base64
+import secrets
+import hashlib
+from typing import Optional
 
-def generate_xsecurity_token(secret_key: str, expiry_seconds: int = 10) -> str:
-    expiry = int(time.time()) + expiry_seconds
-    payload = {'expiry': expiry}
+def generate_xsecurity_token(secret_key: str, expiry_seconds: int = 300) -> str:
+    """
+    Generate a secure token with expiry and nonce.
 
-    # Create token
+    Args:
+        secret_key (str): Secret key for signing
+        expiry_seconds (int): Token validity duration in seconds
+
+    Returns:
+        str: Generated security token
+    """
+    expiry_timestamp = int(time.time()) + expiry_seconds
+    random_bytes = secrets.token_hex(16)  # 16 bytes = 32 hex chars
+
+    payload = {
+        "expiry": expiry_timestamp,
+        "nonce": random_bytes,
+        "iat": int(time.time() * 1000)  # milliseconds
+    }
+
+    # Convert payload to base64
     token = base64.b64encode(
-        json.dumps(payload).encode()
-    ).decode()
+        json.dumps(payload).encode('utf-8')
+    ).decode('utf-8')
 
     # Generate signature
     signature = hmac.new(
-        secret_key.encode(),
-        token.encode(),
+        secret_key.encode('utf-8'),
+        token.encode('utf-8'),
         hashlib.sha256
     ).hexdigest()
 
@@ -182,18 +206,33 @@ def generate_xsecurity_token(secret_key: str, expiry_seconds: int = 10) -> str:
 ### Flutter / Dart
 ```dart
 import 'dart:convert';
+import 'dart:math';
 import 'package:crypto/crypto.dart';
 
-String generateXSecurityToken(String secretKey, {int expirySeconds = 10}) {
-  final expiry = DateTime.now().millisecondsSinceEpoch ~/ 1000 + expirySeconds;
-  final payload = {'expiry': expiry};
+class XSecurityToken {
+  static String generate(String secretKey, {int expirySeconds = 300}) {
+    final expiryTimestamp = (DateTime.now().millisecondsSinceEpoch ~/ 1000) + expirySeconds;
 
-  final token = base64Url.encode(utf8.encode(jsonEncode(payload)));
-  final signature = Hmac(sha256, utf8.encode(secretKey))
-      .convert(utf8.encode(token))
-      .toString();
+    // Generate random bytes for nonce
+    final random = Random.secure();
+    final randomBytes = List<int>.generate(16, (i) => random.nextInt(256));
+    final nonce = randomBytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
 
-  return '$token.$signature';
+    final payload = {
+      'expiry': expiryTimestamp,
+      'nonce': nonce,
+      'iat': DateTime.now().millisecondsSinceEpoch
+    };
+
+    // Convert payload to base64
+    final token = base64Encode(utf8.encode(jsonEncode(payload)));
+
+    // Generate signature
+    final hmacSha256 = Hmac(sha256, utf8.encode(secretKey));
+    final signature = hmacSha256.convert(utf8.encode(token)).toString();
+
+    return '$token.$signature';
+  }
 }
 ```
 
@@ -202,47 +241,64 @@ String generateXSecurityToken(String secretKey, {int expirySeconds = 10}) {
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.Instant;
-import org.json.JSONObject;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class XSecurityTokenGenerator {
-    public static String generateXSecurityToken(String secretKey, int expirySeconds) {
+public class XSecurityToken {
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    
+    public static String generate(String secretKey, int expirySeconds) 
+            throws NoSuchAlgorithmException, InvalidKeyException {
+        long expiryTimestamp = Instant.now().getEpochSecond() + expirySeconds;
+        
+        // Generate random bytes for nonce
+        byte[] randomBytes = new byte[16];
+        SECURE_RANDOM.nextBytes(randomBytes);
+        String nonce = bytesToHex(randomBytes);
+        
+        // Create payload
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("expiry", expiryTimestamp);
+        payload.put("nonce", nonce);
+        payload.put("iat", System.currentTimeMillis());
+        
         try {
-            // Create payload
-            long expiryTimestamp = Instant.now().getEpochSecond() + expirySeconds;
-            JSONObject payload = new JSONObject();
-            payload.put("expiry", expiryTimestamp);
-
-            // Encode payload
+            // Convert payload to base64
+            String jsonPayload = OBJECT_MAPPER.writeValueAsString(payload);
             String token = Base64.getEncoder()
-                .encodeToString(payload.toString().getBytes(StandardCharsets.UTF_8));
-
+                .encodeToString(jsonPayload.getBytes(StandardCharsets.UTF_8));
+            
             // Generate signature
-            Mac sha256Hmac = Mac.getInstance("HmacSHA256");
+            Mac hmac = Mac.getInstance("HmacSHA256");
             SecretKeySpec secretKeySpec = new SecretKeySpec(
                 secretKey.getBytes(StandardCharsets.UTF_8), 
                 "HmacSHA256"
             );
-            sha256Hmac.init(secretKeySpec);
-            String signature = bytesToHex(
-                sha256Hmac.doFinal(token.getBytes(StandardCharsets.UTF_8))
-            );
-
+            hmac.init(secretKeySpec);
+            
+            byte[] signatureBytes = hmac.doFinal(token.getBytes(StandardCharsets.UTF_8));
+            String signature = bytesToHex(signatureBytes);
+            
             return token + "." + signature;
+            
         } catch (Exception e) {
             throw new RuntimeException("Failed to generate security token", e);
         }
     }
-
+    
     private static String bytesToHex(byte[] bytes) {
-        StringBuilder hexString = new StringBuilder();
+        StringBuilder result = new StringBuilder();
         for (byte b : bytes) {
-            String hex = Integer.toHexString(0xff & b);
-            if (hex.length() == 1) hexString.append('0');
-            hexString.append(hex);
+            result.append(String.format("%02x", b));
         }
-        return hexString.toString();
+        return result.toString();
     }
 }
 ```
